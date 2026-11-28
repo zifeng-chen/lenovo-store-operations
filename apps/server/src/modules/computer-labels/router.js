@@ -44,9 +44,9 @@ const requiredText = (value) => String(value ?? '').trim();
 
 function validateAddedDate(value, fallback) {
   const normalized = value == null || String(value).trim() === '' ? fallback : String(value).trim();
-  return isValidCalendarDate(normalized)
-    ? { value: normalized }
-    : { error: '添加日期必须是有效的 YYYY-MM-DD 日期' };
+  if (!isValidCalendarDate(normalized)) return { error: '添加日期必须是有效的 YYYY-MM-DD 日期' };
+  if (normalized > currentCalendarDate()) return { error: '添加日期不能晚于今天' };
+  return { value: normalized };
 }
 
 function timestamp() {
@@ -126,6 +126,10 @@ export function createComputerLabelsRouter() {
           : String(rawAddedDate).trim();
         if (addedDate && !isValidCalendarDate(addedDate)) {
           errors.push({ row: index + 2, reason: '添加日期必须是有效的 YYYY-MM-DD 日期' });
+          return;
+        }
+        if (addedDate && addedDate > currentCalendarDate()) {
+          errors.push({ row: index + 2, reason: '添加日期不能晚于今天' });
           return;
         }
         try {

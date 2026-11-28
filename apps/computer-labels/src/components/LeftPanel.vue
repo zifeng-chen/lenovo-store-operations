@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import PrintActionBar from '@lenovo-store/shared/components/PrintActionBar.vue';
+import { disableFutureCalendarDate, todayCalendarDate } from '../calendar-date.js';
 
 const props = defineProps({
   products: { type: Array, default: () => [] },
@@ -134,13 +135,14 @@ function fileSelected(event, type) {
             <label class="card-field">
               <span class="card-field-label">入库</span>
               <el-date-picker
-                :model-value="stockDates[row.id] || row.added_date || ''"
+                :model-value="stockDates[row.id] || todayCalendarDate()"
                 type="date"
                 value-format="YYYY-MM-DD"
                 format="YYYY-MM-DD"
                 size="small"
                 placeholder="选择日期"
                 :clearable="false"
+                :disabled-date="disableFutureCalendarDate"
                 class="card-date"
                 @update:model-value="emit('stock-date-change', row.id, $event)"
               />

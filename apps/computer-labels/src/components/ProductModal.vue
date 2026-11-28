@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { disableFutureCalendarDate, todayCalendarDate } from '../calendar-date.js';
 
 const props = defineProps({
   modelValue: Boolean,
@@ -9,22 +10,6 @@ const props = defineProps({
   saving: Boolean
 });
 const emit = defineEmits(['update:modelValue', 'save']);
-
-const shanghaiDateFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Shanghai',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit'
-});
-
-function todayCalendarDate() {
-  const parts = Object.fromEntries(
-    shanghaiDateFormatter.formatToParts(new Date())
-      .filter((part) => part.type !== 'literal')
-      .map((part) => [part.type, part.value])
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
 
 const formRef = ref();
 const skuInput = ref();
@@ -121,6 +106,7 @@ async function submit(continueAdding = false) {
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
           placeholder="选择添加日期"
+          :disabled-date="disableFutureCalendarDate"
           style="width: 100%"
         />
       </el-form-item>

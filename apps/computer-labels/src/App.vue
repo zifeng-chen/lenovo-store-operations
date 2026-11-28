@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue';
 import LeftPanel from './components/LeftPanel.vue';
 import PreviewPanel from './components/PreviewPanel.vue';
 import ProductModal from './components/ProductModal.vue';
+import { todayCalendarDate } from './calendar-date.js';
 import {
   backupDatabase,
   batchDeleteProducts,
@@ -35,8 +36,8 @@ const labels = computed(() => {
   const result = [];
   selectedProducts.value.forEach((item) => {
     const quantity = Math.max(1, Math.min(999, Number(quantities[item.id]) || 1));
-    // 入库时间仅用于打印，取页面上的临时值，未设置时沿用添加日期。
-    const stockDate = stockDates[item.id] || item.added_date || '';
+    // 入库时间仅用于打印，取页面上的临时值，默认当天。
+    const stockDate = stockDates[item.id] || todayCalendarDate();
     const labelItem = { ...item, stock_date: stockDate };
     for (let index = 0; index < quantity; index += 1) result.push(labelItem);
   });
