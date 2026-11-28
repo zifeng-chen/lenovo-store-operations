@@ -25,7 +25,7 @@
 | `GET /backup` | 模块内 SQLite 备份 |
 | `POST /restore` | 模块内 SQLite 恢复 |
 
-数据表：`computer_products`。该板块不保存销售价格，与价格标签模块不共用商品模型。
+数据表：`computer_products`。该板块不保存销售价格，与价格标签模块不共用商品模型。`added_date`（添加日期）落库，不允许晚于当天；打印用的「入库」日期只存在于页面状态，默认当天，刷新后回到当天。
 
 ## 外设价签打印 `price-labels`
 
