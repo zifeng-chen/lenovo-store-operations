@@ -74,11 +74,22 @@ button, input, textarea { font: inherit; }
 .card-empty { padding: 60px 20px; color: #6a7e96; text-align: center; font-size: 13px; }
 .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
 .product-card {
+  position: relative;
   display: flex; flex-direction: column; min-width: 0;
   border: 1px solid #e0e7ef; border-radius: 8px; background: #fff;
-  padding: 9px 10px 0; transition: border-color .15s, box-shadow .15s;
+  padding: 9px 10px 0; transition: border-color .15s, box-shadow .15s, background .15s;
 }
-.product-card.selected { border-color: var(--brand-blue); box-shadow: 0 0 0 2px rgba(26, 94, 156, .1); }
+.product-card.selected {
+  border-color: var(--brand-blue); background: #eef5fc;
+  box-shadow: 0 0 0 3px rgba(26, 94, 156, .22), 0 2px 8px rgba(26, 94, 156, .1);
+}
+.product-card.selected::before {
+  content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 4px;
+  background: var(--brand-blue); border-radius: 8px 0 0 8px;
+}
+.product-card.selected .card-name { color: #0a2742; font-weight: 800; }
+.product-card.selected .card-color:not(.empty) { background: var(--brand-blue); }
+.product-card.selected .card-edit { background: #e3eefb; }
 .card-body { min-width: 0; }
 .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
 .card-color {
