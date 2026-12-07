@@ -121,8 +121,7 @@ async function importData(event) {
       throw new Error('所选文件不是有效的 JSON 备份')
     }
     const validation = await requestJson('/data/import', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ validateOnly: true, data }),
+      method: 'POST', body: { validateOnly: true, data },
     })
     const confirmed = window.confirm(`备份校验通过：${validation.summary.categories} 个品类、${validation.summary.products} 个商品。\n\n继续导入将替换当前全部品类和商品，是否确认？`)
     if (!confirmed) {
@@ -132,8 +131,7 @@ async function importData(event) {
     dataAction.value = 'import'
     importSubmitted = true
     const result = await requestJson('/data/import', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ validateOnly: false, data }),
+      method: 'POST', body: { validateOnly: false, data },
     })
     resetViewAfterImport()
     const refreshed = await loadData({ showError: false })
@@ -160,7 +158,7 @@ async function createCategory(name) {
   categorySaving.value = true
   try {
     const created = await requestJson('/categories', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+      method: 'POST', body: { name },
     })
     categories.value.push(created)
     formRef.value?.selectCategory(created.name)
@@ -174,7 +172,7 @@ async function saveProduct(payload) {
   try {
     if (editingProduct.value) {
       const updated = await requestJson(`/products/${editingProduct.value.id}`, {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        method: 'PUT', body: payload,
       })
       const index = products.value.findIndex(({ id }) => id === updated.id)
       if (index !== -1) products.value.splice(index, 1, updated)
@@ -183,7 +181,7 @@ async function saveProduct(payload) {
       notify('商品修改已保存')
     } else {
       const created = await requestJson('/products', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        method: 'POST', body: payload,
       })
       products.value.unshift(created)
       formRef.value?.clearFields()
