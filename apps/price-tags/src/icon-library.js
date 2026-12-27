@@ -80,6 +80,9 @@ export const BUILTIN_ICONS_BY_CATEGORY = {
     { name: '16G 内存', src: ICON_BASE + 'IC094.png', category: '存储' },
     { name: '16英寸大屏', src: ICON_BASE + 'IC095.png', category: '显示' },
     { name: '联想售后保障', src: ICON_BASE + 'IC096.png', category: '服务' },
+    { name: '七色可选个性外观', src: ICON_BASE + 'IC208.png', category: '外观设计' },
+    { name: '内存硬盘灵活升级', src: ICON_BASE + 'IC209.png', category: '存储' },
+    { name: '接口丰富齐全', src: ICON_BASE + 'IC211.png', category: '接口扩展' },
   ],
   '手机': [
     { name: '智能体', src: ICON_BASE + 'i0_智能体.png', category: 'AI智能' },
