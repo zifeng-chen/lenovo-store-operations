@@ -11,19 +11,14 @@ const scrollRef = ref();
 const sheetWidth = ref(820);
 let observer;
 
-// 每页固定 3×3 九个格位。打印机从远人端（纸张上方）进纸，首枚贴纸要落在出纸端一侧，
-// 因此按「最后一行 → 第一行」的顺序逐行填充，行内仍从左到右，先打印的从最下方开始。
-const GRID_COLS = 3;
+// 每页固定 3×3 九个格位。打印机在纸张上方一侧先出纸，首枚贴纸必须紧贴最上面一行，
+// 由第一行开始逐行往下填，行内从左到右；不满一页时空白留在下方（后出纸一侧）。
 const GRID_SIZE = 9;
 
 function padToGrid(page) {
   const slots = Array.from({ length: GRID_SIZE }, () => null);
   page.forEach((item, index) => {
-    // index 0 落到第 3 行第 1 列，依次向右，再往上换行
-    const row = GRID_COLS - 1 - Math.floor(index / GRID_COLS);
-    const col = index % GRID_COLS;
-    const slot = Math.max(0, row) * GRID_COLS + col;
-    slots[slot] = item;
+    if (index < GRID_SIZE) slots[index] = item;
   });
   return slots;
 }
