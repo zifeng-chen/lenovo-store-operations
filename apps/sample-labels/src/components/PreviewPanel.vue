@@ -23,13 +23,13 @@ function padToGrid(page) {
   return slots;
 }
 
-// A4 横向在 CSS 中的实际宽度（297mm ≈ 1122.5px），用作预览缩放基准。
-const A4_WIDTH_PX = 297 / 25.4 * 96;
+// A4 纵向在 CSS 中的实际宽度（210mm ≈ 793.7px），用作预览缩放基准。
+const A4_WIDTH_PX = 210 / 25.4 * 96;
 
 // 预览按容器宽度等比缩放：整页 transform 缩小，内部字号（pt/mm）随之等比，与打印完全一致。
 const sheetStyle = computed(() => {
   const width = Math.max(320, sheetWidth.value);
-  const height = width * 210 / 297;
+  const height = width * 297 / 210;
   return {
     '--sheet-w': `${width}px`,
     '--sheet-h': `${height}px`,

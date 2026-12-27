@@ -147,11 +147,14 @@ body {
 .preview-empty strong { color: #3a4e62; font-size: 15px; }
 .preview-empty p { margin: 7px 0 0; font-size: 12px; }
 
-/* ══════ A4 横向 3×3 ══════ */
-/* 排版固定使用 mm/pt 物理单位；屏幕预览仅用 transform 等比缩小，字号与打印严格一致 */
+/* ══════ A4 纵向 3×3 ══════ */
+/* 门店打印机纸盒是竖着放纸（纵向装纸），所以页面必须是 A4 纵向，
+   否则驱动会把横向页面旋转缩放到纸的中下部，贴纸就落到纸的后半段。
+   纵向 210×297mm 内放 3×3：每格约 63mm 宽 × 92mm 高，贴纸本身仍是横向小卡片。
+   排版固定使用 mm/pt 物理单位；屏幕预览仅用 transform 等比缩小，字号与打印严格一致 */
 .sheet {
-  width: 297mm;
-  height: 210mm;
+  width: 210mm;
+  height: 297mm;
   padding: 7mm;
   background: #fff;
   display: grid;
@@ -261,13 +264,12 @@ body {
 }
 
 /* ── 打印 ── */
-/* A4 横向，版面按 297×210 正常横排，贴纸从纸张上方开始逐行往下铺。
-   不要在这里改纸张方向或旋转版面：门店打印机出纸方向以驱动设置为准，
-   强行旋转会让「出样」文字侧倒，位置也会跑到纸的另一头。 */
-@page { size: A4 landscape; margin: 0; }
+/* 纸张按 A4 纵向声明，与纸盒里竖放的纸一致；版面 210×297 正常竖排、不做任何旋转，
+   贴纸仍是横向小卡片，从纸张上方逐行往下铺。 */
+@page { size: A4 portrait; margin: 0; }
 
 @media print {
-  html, body, #app { width: 297mm; height: auto; margin: 0; padding: 0; background: #fff; overflow: visible; }
+  html, body, #app { width: 210mm; height: auto; margin: 0; padding: 0; background: #fff; overflow: visible; }
 
   .app-header, .left-panel, .preview-header, .page-number, .preview-empty { display: none !important; }
   .app-shell, .main-content, .right-panel, .preview-scroll, .preview-container { display: block !important; }
@@ -275,8 +277,8 @@ body {
   .preview-scroll { overflow: visible !important; padding: 0 !important; }
 
   .page-shell {
-    width: 297mm !important;
-    height: 210mm !important;
+    width: 210mm !important;
+    height: 297mm !important;
     margin: 0 !important;
     position: relative;
     overflow: hidden;
@@ -286,8 +288,8 @@ body {
   .page-shell:last-child { break-after: auto; page-break-after: auto; }
 
   .sheet {
-    width: 297mm !important;
-    height: 210mm !important;
+    width: 210mm !important;
+    height: 297mm !important;
     padding: 7mm !important;
     gap: 3mm !important;
     box-shadow: none !important;
