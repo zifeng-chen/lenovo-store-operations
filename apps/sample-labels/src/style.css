@@ -157,11 +157,16 @@ body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
+  /* 打印机从远人端（纸张上方）进纸，首枚贴纸要落在出纸端一侧，
+     填充顺序由 PreviewPanel 逆序排布控制，这里只负责 3×3 格位。 */
   gap: 3mm;
   box-shadow: 0 6px 24px rgba(20, 40, 70, .12);
   transform: scale(var(--preview-scale, 1));
   transform-origin: top left;
 }
+
+/* 空位占位：只用于撑住 3×3 网格，不落任何可视内容 */
+.sticker-slot { display: block; min-width: 0; min-height: 0; }
 
 /* 单枚贴纸 */
 .sticker {

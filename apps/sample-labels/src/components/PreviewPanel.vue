@@ -11,6 +11,23 @@ const scrollRef = ref();
 const sheetWidth = ref(820);
 let observer;
 
+// 每页固定 3×3 九个格位。打印机从远人端（纸张上方）进纸，首枚贴纸要落在出纸端一侧，
+// 因此按「最后一行 → 第一行」的顺序逐行填充，行内仍从左到右，先打印的从最下方开始。
+const GRID_COLS = 3;
+const GRID_SIZE = 9;
+
+function padToGrid(page) {
+  const slots = Array.from({ length: GRID_SIZE }, () => null);
+  page.forEach((item, index) => {
+    // index 0 落到第 3 行第 1 列，依次向右，再往上换行
+    const row = GRID_COLS - 1 - Math.floor(index / GRID_COLS);
+    const col = index % GRID_COLS;
+    const slot = Math.max(0, row) * GRID_COLS + col;
+    slots[slot] = item;
+  });
+  return slots;
+}
+
 // A4 横向在 CSS 中的实际宽度（297mm ≈ 1122.5px），用作预览缩放基准。
 const A4_WIDTH_PX = 297 / 25.4 * 96;
 
@@ -59,11 +76,10 @@ onBeforeUnmount(() => observer?.disconnect());
       <div v-else class="preview-container" :style="sheetStyle">
         <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="page-shell">
           <div class="sheet">
-            <SampleSticker
-              v-for="(item, index) in page"
-              :key="`${pageIndex}-${index}-${item.id}`"
-              :item="item"
-            />
+            <template v-for="(item, index) in padToGrid(page)" :key="`${pageIndex}-${index}`">
+              <SampleSticker v-if="item" :item="item" />
+              <div v-else class="sticker-slot" aria-hidden="true"></div>
+            </template>
           </div>
           <div class="page-number">第 {{ pageIndex + 1 }} 页 / 共 {{ pages.length }} 页</div>
         </div>
