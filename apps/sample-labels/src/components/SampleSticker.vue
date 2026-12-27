@@ -9,11 +9,10 @@ const MAX_SKU_LENGTH = 6;
 
 const sku = computed(() => String(props.item.sku ?? '').trim());
 
-// 贴纸改为纵向 A4 的 3×3 后，信息区可用宽度收窄到约 42mm：
-// 6 位为基准档按 28pt（留出渲染差异余量），位数越少字号越大；超过 6 位继续收小，避免出框。
+// 6 位为基准档，位数越少字号越大；超过 6 位按同等比例继续收小，避免出框
 const skuStyle = computed(() => {
   const delta = MAX_SKU_LENGTH - sku.value.length;
-  return `--sku-pt: ${Math.max(11, 28 + delta * 3)}pt`;
+  return `--sku-pt: ${Math.max(14, 40 + delta * 4)}pt`;
 });
 </script>
 
