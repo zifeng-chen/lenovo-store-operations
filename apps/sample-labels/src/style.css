@@ -157,8 +157,7 @@ body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  /* 打印机从远人端（纸张上方）进纸，首枚贴纸要落在出纸端一侧，
-     填充顺序由 PreviewPanel 逆序排布控制，这里只负责 3×3 格位。 */
+  /* 固定 3×3 九个格位；贴纸填充顺序由 PreviewPanel 的 padToGrid 决定 */
   gap: 3mm;
   box-shadow: 0 6px 24px rgba(20, 40, 70, .12);
   transform: scale(var(--preview-scale, 1));
@@ -262,6 +261,9 @@ body {
 }
 
 /* ── 打印 ── */
+/* A4 横向，版面按 297×210 正常横排，贴纸从纸张上方开始逐行往下铺。
+   不要在这里改纸张方向或旋转版面：门店打印机出纸方向以驱动设置为准，
+   强行旋转会让「出样」文字侧倒，位置也会跑到纸的另一头。 */
 @page { size: A4 landscape; margin: 0; }
 
 @media print {
@@ -276,6 +278,8 @@ body {
     width: 297mm !important;
     height: 210mm !important;
     margin: 0 !important;
+    position: relative;
+    overflow: hidden;
     break-after: page;
     page-break-after: always;
   }
@@ -287,6 +291,9 @@ body {
     padding: 7mm !important;
     gap: 3mm !important;
     box-shadow: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
     transform: none !important;
   }
 
