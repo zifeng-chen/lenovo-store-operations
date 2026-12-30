@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { usePriceTagStore } from './stores/usePriceTagStore.js'
 import { CATEGORIES } from './types.js'
+import { isSubsidyEnabled } from './subsidy.js'
 import CardListPanel from './components/CardListPanel.vue'
 import CardEditorPanel from './components/CardEditorPanel.vue'
 import CardPreviewPanel from './components/CardPreviewPanel.vue'
@@ -20,6 +21,7 @@ function notify(message, type = 'success') {
 
 const expandedCategory = ref('笔记本')
 const selectedCount = computed(() => store.selectedIds.value.size)
+const isSubsidyOn = computed(() => isSubsidyEnabled(store.subsidyConfig.value))
 const previewCards = computed(() => {
   const ids = new Set(store.selectedIds.value)
   if (store.activeId.value) ids.add(store.activeId.value)
@@ -128,6 +130,7 @@ onMounted(() => {
         class="col-preview"
         :cards="previewCards"
         :active-id="store.activeId.value"
+        :subsidy-enabled="isSubsidyOn"
       />
     </div>
 

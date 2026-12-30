@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { MAX_COLOR_ROWS, MAX_FEATURES, MIN_FEATURES, getTotalColorRows } from '../types.js'
-import { calcSubsidyPrice } from '../subsidy.js'
+import { calcSubsidyPrice, isSubsidyEnabled } from '../subsidy.js'
 import { getBuiltinIcons, iconCategoriesOf } from '../icon-library.js'
 import { getCopiesForIcon } from '../feature-copy.js'
 import { api } from '../api.js'
@@ -35,6 +35,8 @@ const categoryIcons = computed(() => getBuiltinIcons(props.card?.category))
 const categoryIconGroups = computed(() => iconCategoriesOf(props.card?.category))
 const totalRows = computed(() => (props.card ? getTotalColorRows(props.card) : 0))
 const canAddRow = computed(() => totalRows.value < MAX_COLOR_ROWS)
+// 国补开关：关闭后不自动算国补价，输入框只读
+const subsidyEnabled = computed(() => isSubsidyEnabled(props.subsidyConfig))
 
 /* ---------- 自建卖点文案 ---------- */
 const customCopies = ref([])
@@ -225,13 +227,15 @@ function deleteColor(productIndex, colorIndex) {
 function onPriceInput(color, event) {
   const raw = event.target.value
   color.price = raw === '' ? 0 : Number(raw)
-  // 输入原价后按展牌分类自动计算国补价
+  // 国补开关关闭时不自动计算；否则按展牌分类自动算出
   const auto = calcSubsidyPrice(color.price, props.card?.category, props.subsidyConfig)
   if (auto !== null) color.subsidyPrice = auto
   touch()
 }
 
 function onSubsidyInput(color, event) {
+  // 国补关闭时输入框是只读的，这里再兜一层，避免误写
+  if (!subsidyEnabled.value) return
   const raw = event.target.value
   color.subsidyPrice = raw === '' ? 0 : Number(raw)
   touch()
@@ -668,7 +672,9 @@ const filteredCustomCopies = computed(() => {
               <input
                 type="number"
                 :value="priceFieldValue(color.subsidyPrice)"
-                placeholder="国补价"
+                :placeholder="subsidyEnabled ? '国补价' : '国补已关闭'"
+                :disabled="!subsidyEnabled"
+                :title="subsidyEnabled ? '' : '国补已关闭，不显示也不计算国补价'"
                 @input="onSubsidyInput(color, $event)"
               />
               <input

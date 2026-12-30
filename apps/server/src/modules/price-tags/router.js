@@ -5,6 +5,7 @@ import { tableName } from '../../db/unified-database.js'
 const PRICE_LABEL_PRODUCTS = tableName('price-labels', 'products')
 
 const DEFAULT_SUBSIDY = {
+  enabled: true,
   computer: { rate: 15, cap: 1500 },
   mobile: { rate: 15, cap: 500 }
 }
@@ -16,6 +17,8 @@ function subsidyRuleOf(category, config) {
 }
 
 function calcSubsidyPrice(price, category, config) {
+  // 国补开关关闭：一律不计算国补价
+  if (config && config.enabled === false) return null
   const rule = subsidyRuleOf(category, config)
   if (!rule) return null
   if (!Number.isFinite(price) || price <= 0) return null
@@ -29,6 +32,7 @@ function readSubsidyConfig(db) {
   try {
     const parsed = JSON.parse(row.value)
     return {
+      enabled: parsed.enabled !== false,
       computer: { ...DEFAULT_SUBSIDY.computer, ...(parsed.computer || {}) },
       mobile: { ...DEFAULT_SUBSIDY.mobile, ...(parsed.mobile || {}) }
     }
@@ -98,7 +102,14 @@ export function createPriceTagsRouter() {
       for (const product of card.products || []) {
         for (const color of product.colors || []) {
           const next = calcSubsidyPrice(color.price, card.category, config)
-          if (next === null) continue
+          // 开关关闭时 next 为 null：把已填的国补价清掉，展牌只显示原价
+          if (next === null) {
+            if ((color.subsidyPrice || 0) > 0) {
+              color.subsidyPrice = 0
+              touched = true
+            }
+            continue
+          }
           if (color.subsidyPrice !== next) {
             color.subsidyPrice = next
             touched = true
@@ -295,7 +306,12 @@ export function createPriceTagsRouter() {
 
   router.put('/subsidy-config', (req, res) => {
     const db = getDatabase()
-    const value = JSON.stringify(req.body || DEFAULT_SUBSIDY)
+    const body = req.body || {}
+    const value = JSON.stringify({
+      enabled: body.enabled !== false,
+      computer: { ...DEFAULT_SUBSIDY.computer, ...(body.computer || {}) },
+      mobile: { ...DEFAULT_SUBSIDY.mobile, ...(body.mobile || {}) }
+    })
     db.prepare(`
       INSERT INTO ${CONFIG} (key, value, updated_at) VALUES ('subsidy', ?, datetime('now'))
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')

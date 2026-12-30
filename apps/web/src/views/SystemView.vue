@@ -722,6 +722,7 @@ const DEFAULT_SUBSIDY = {
   mobile: { rate: 15, cap: 500 },
 };
 const subsidyForm = reactive({
+  enabled: true,
   computer: { ...DEFAULT_SUBSIDY.computer },
   mobile: { ...DEFAULT_SUBSIDY.mobile },
 });
@@ -740,6 +741,7 @@ async function loadSubsidyConfig() {
     const response = await fetch('/api/price-tags/subsidy-config');
     const payload = await response.json();
     if (payload.code !== 0 || !payload.data) throw new Error(payload.msg || '读取国补规则失败');
+    subsidyForm.enabled = payload.data.enabled !== false;
     for (const group of subsidyGroups) {
       subsidyForm[group.key] = {
         ...DEFAULT_SUBSIDY[group.key],
@@ -760,6 +762,7 @@ async function saveSubsidyConfig() {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        enabled: subsidyForm.enabled,
         computer: { rate: subsidyForm.computer.rate, cap: subsidyForm.computer.cap },
         mobile: { rate: subsidyForm.mobile.rate, cap: subsidyForm.mobile.cap },
       }),
@@ -767,6 +770,7 @@ async function saveSubsidyConfig() {
     const payload = await response.json();
     if (payload.code !== 0) throw new Error(payload.msg || '保存国补规则失败');
     if (payload.data) {
+      subsidyForm.enabled = payload.data.enabled !== false;
       for (const group of subsidyGroups) {
         subsidyForm[group.key] = { ...DEFAULT_SUBSIDY[group.key], ...(payload.data[group.key] || {}) };
       }
@@ -1122,18 +1126,31 @@ onBeforeUnmount(() => {
         show-icon
       />
 
-      <div class="subsidy-grid">
+      <div class="subsidy-switch">
+        <div>
+          <strong>启用国补</strong>
+          <p>关闭后价格展牌不再自动计算国补价，国补价输入框变为不可编辑；已填的国补价会在展牌页面重算时清空，展牌只显示原价。</p>
+        </div>
+        <el-switch
+          v-model="subsidyForm.enabled"
+          active-text="开启"
+          inactive-text="关闭"
+          inline-prompt
+        />
+      </div>
+
+      <div class="subsidy-grid" :class="{ 'subsidy-grid-off': !subsidyForm.enabled }">
         <div v-for="group in subsidyGroups" :key="group.key" class="subsidy-card">
           <h3>{{ group.title }}</h3>
           <p class="subsidy-scope">{{ group.scope }}</p>
           <label class="subsidy-field">
             <span>补贴比例</span>
-            <el-input-number v-model="subsidyForm[group.key].rate" :min="0" :max="100" :precision="0" :step="1" controls-position="right" />
+            <el-input-number v-model="subsidyForm[group.key].rate" :min="0" :max="100" :precision="0" :step="1" :disabled="!subsidyForm.enabled" controls-position="right" />
             <em>%</em>
           </label>
           <label class="subsidy-field">
             <span>封顶金额</span>
-            <el-input-number v-model="subsidyForm[group.key].cap" :min="0" :max="100000" :precision="0" :step="100" controls-position="right" />
+            <el-input-number v-model="subsidyForm[group.key].cap" :min="0" :max="100000" :precision="0" :step="100" :disabled="!subsidyForm.enabled" controls-position="right" />
             <em>元</em>
           </label>
           <p class="subsidy-example">示例：5999 元 → 补贴 {{ subsidyExample(group.key, 5999) }} 元，国补价 {{ (5999 - subsidyExample(group.key, 5999)).toFixed(2) }} 元</p>

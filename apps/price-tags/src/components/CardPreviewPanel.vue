@@ -4,7 +4,8 @@ import PriceTagCard from './PriceTagCard.vue'
 
 const props = defineProps({
   cards: { type: Array, required: true },
-  activeId: { type: String, default: '' }
+  activeId: { type: String, default: '' },
+  subsidyEnabled: { type: Boolean, default: true }
 })
 
 // A4 每页排 2 张
@@ -17,6 +18,8 @@ const pages = computed(() => {
 })
 
 function hasMissingSubsidy(card) {
+  // 国补开关关闭时不计算、不显示国补价，也就没有"未输入"的说法
+  if (!props.subsidyEnabled) return false
   return (card.products || []).some((product) =>
     (product.colors || []).some((color) => !color.subsidyPrice || color.subsidyPrice <= 0)
   )

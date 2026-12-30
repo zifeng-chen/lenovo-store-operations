@@ -316,6 +316,10 @@ code { padding: 2px 5px; border-radius: 4px; background: #f2f5f8; color: #37516d
 .subsidy-heading h2 { margin: 6px 0; font-size: 18px; }
 .subsidy-heading p { max-width: 800px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .subsidy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.subsidy-grid-off .subsidy-card { opacity: .5; }
+.subsidy-switch { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 18px; margin-top: 4px; border: 1px solid var(--line); border-radius: 11px; background: #f8fafc; }
+.subsidy-switch strong { display: block; margin-bottom: 4px; color: #233750; font-size: 14px; }
+.subsidy-switch p { margin: 0; max-width: 720px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .subsidy-card { padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: #f8fafc; }
 .subsidy-card h3 { margin: 0 0 4px; font-size: 15px; color: #233750; }
 .subsidy-scope { margin: 0 0 14px; color: #718095; font-size: 12px; }
