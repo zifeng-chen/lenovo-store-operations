@@ -142,6 +142,10 @@ export function createPriceTagsRouter() {
   })
 
   router.delete('/cards/:id', (req, res) => {
+    // 展牌删除是硬删除且不可恢复，要求调用方显式带确认标记，避免误触
+    if (String(req.query.confirm ?? '') !== '1') {
+      return res.status(400).json({ code: 1, data: null, msg: '删除展牌需要二次确认（confirm=1）' })
+    }
     const db = getDatabase()
     db.prepare(`DELETE FROM ${CARDS} WHERE id = ?`).run(req.params.id)
     db.prepare(`DELETE FROM ${SELECTION} WHERE card_id = ?`).run(req.params.id)

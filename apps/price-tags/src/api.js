@@ -18,7 +18,7 @@ export const api = {
   listCards: () => request('/cards'),
   createCard: (card) => request('/cards', { method: 'POST', body: JSON.stringify(card) }),
   updateCard: (id, card) => request(`/cards/${id}`, { method: 'PUT', body: JSON.stringify(card) }),
-  deleteCard: (id) => request(`/cards/${id}`, { method: 'DELETE' }),
+  deleteCard: (id) => request(`/cards/${id}?confirm=1`, { method: 'DELETE' }),
   updateSelection: (ids) => request('/cards/selection', { method: 'PUT', body: JSON.stringify({ ids }) }),
   recalcSubsidy: () => request('/cards/recalc', { method: 'POST' }),
   accessories: () => request('/accessories'),

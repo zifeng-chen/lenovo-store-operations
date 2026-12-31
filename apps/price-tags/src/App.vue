@@ -38,6 +38,9 @@ async function handleCreate() {
 }
 
 async function handleDelete(id) {
+  const card = store.cards.value.find((item) => item.id === id)
+  const label = card?.productTitle?.trim() || '未命名展牌'
+  if (!window.confirm(`确定要删除展牌「${label}」吗？\n删除后无法恢复。`)) return
   try {
     const ok = await store.deleteCard(id)
     if (!ok) notify('至少保留一张展牌', 'error')
@@ -58,7 +61,7 @@ async function handleDuplicate(id) {
 
 async function handleDeleteSelected() {
   if (!selectedCount.value) return
-  if (!window.confirm(`确定要删除选中的 ${selectedCount.value} 张展牌吗？`)) return
+  if (!window.confirm(`确定要删除选中的 ${selectedCount.value} 张展牌吗？\n删除后无法恢复。`)) return
   try {
     const count = await store.deleteSelected()
     notify(`已删除 ${count} 张展牌`)
